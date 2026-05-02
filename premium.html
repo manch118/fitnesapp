@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0e1117" />
+    <title>EathWM - Premium</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1117;
+        --bg-card: #161b26;
+        --bg-soft: #1f2635;
+        --text: #f8faf7;
+        --muted: #9fb0c1;
+        --line: rgba(172, 184, 198, 0.14);
+        --emerald: #4ade80;
+        --emerald-dark: #2d5a3d;
+        --purple: #a855f7;
+        --purple-dark: #7c3aed;
+        --amber: #f59e0b;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        overflow-x: hidden;
+      }
+
+      body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      #root {
+        max-width: 560px;
+        margin: 0 auto;
+        min-height: 100vh;
+        padding: 16px 16px 100px;
+      }
+
+      .screen {
+        animation: fade-in 0.24s ease;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        padding: 8px 0;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        font-size: 20px;
+        display: grid;
+        place-items: center;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      .icon-btn:active {
+        transform: scale(0.95);
+        background: var(--bg-soft);
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .premium-card {
+        background: linear-gradient(135deg, #1a2a1a, #0e1117);
+        border: 1px solid rgba(74, 222, 128, 0.25);
+        margin-bottom: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .premium-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(74, 222, 128, 0.1) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      .premium-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .premium-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: var(--emerald-dark);
+        display: grid;
+        place-items: center;
+        font-size: 30px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(74, 222, 128, 0.2);
+      }
+
+      .premium-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .premium-title {
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0 0 4px;
+        color: var(--emerald);
+        letter-spacing: -0.3px;
+      }
+
+      .premium-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      .status-block {
+        background: var(--bg-soft);
+        border-radius: var(--radius-md);
+        padding: 14px;
+        margin-top: 12px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .status-label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      .status-value {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .status-value.active {
+        color: var(--emerald);
+      }
+
+      .status-value.inactive {
+        color: var(--muted);
+      }
+
+      .wallet-connected {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: rgba(0, 152, 234, 0.15);
+        border: 1px solid rgba(0, 152, 234, 0.3);
+        border-radius: 8px;
+        font-size: 11px;
+        color: #0098EA;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .wallet-connected .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #0098EA;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .tab {
+        flex: 1;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.18s ease;
+      }
+
+      .tab:active {
+        transform: scale(0.98);
+      }
+
+      .tab.active {
+        background: rgba(245, 158, 11, 0.15);
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+
+      .tariff-list {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .tariff-card {
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      .tariff-card:active {
+        transform: scale(0.98);
+        background: var(--bg-soft);
+      }
+
+      .tariff-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .tariff-name {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tariff-desc {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .tariff-action {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .tariff-price {
+        text-align: right;
+      }
+
+      .tariff-amount {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--emerald);
+      }
+
+      .tariff-period {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .buy-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--emerald);
+        color: #000;
+        font-size: 20px;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      .buy-btn:active {
+        transform: scale(0.95);
+        background: #22c55e;
+      }
+
+      .badge {
+        background: var(--amber);
+        color: #000;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 7px;
+        border-radius: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        flex-shrink: 0;
+      }
+
+      .referral-card {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(124, 58, 237, 0.1));
+        border: 1px solid rgba(168, 85, 247, 0.3);
+        margin-top: 20px;
+      }
+
+      .referral-title {
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 8px;
+        letter-spacing: -0.3px;
+      }
+
+      .referral-desc {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 16px;
+        line-height: 1.4;
+      }
+
+      .referral-btn {
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        background: var(--purple);
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 0.3px;
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+
+      .referral-btn:active {
+        background: var(--purple-dark);
+        transform: scale(0.98);
+      }
+
+      .loading {
+        display: grid;
+        place-items: center;
+        min-height: 300px;
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid var(--bg-soft);
+        border-top-color: var(--emerald);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 520px) {
+        #root {
+          padding-inline: 14px;
+        }
+
+        .header h1 {
+          font-size: 24px;
+        }
+
+        .premium-icon {
+          width: 50px;
+          height: 50px;
+          font-size: 26px;
+        }
+
+        .premium-title {
+          font-size: 17px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      const EXTERNAL_ID_KEY = "eathwm_client_id";
+      const tg = window.Telegram?.WebApp;
+      let userData = null;
+      let activeTab = "stars";
+      
+      // TON Connect
+      let tonConnectUI = null;
+      let tonWalletAddress = null;
+
+      function initTonConnect() {
+        try {
+          tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+            manifestUrl: window.location.origin + '/public/tonconnect-manifest.json',
+            buttonRootId: null
+          });
+
+          tonConnectUI.onStatusChange(wallet => {
+            if (wallet) {
+              tonWalletAddress = wallet.account.address;
+              console.log('[TON] Wallet connected:', tonWalletAddress);
+              updateWalletUI();
+            } else {
+              tonWalletAddress = null;
+              console.log('[TON] Wallet disconnected');
+              updateWalletUI();
+            }
+          });
+
+          if (tonConnectUI.connected) {
+            tonWalletAddress = tonConnectUI.account?.address;
+            updateWalletUI();
+          }
+        } catch (error) {
+          console.error('[TON] Init error:', error);
+        }
+      }
+
+      function updateWalletUI() {
+        const badge = document.getElementById('wallet-connected-badge');
+        if (badge) {
+          if (tonWalletAddress) {
+            const short = tonWalletAddress.slice(0, 6) + '...' + tonWalletAddress.slice(-4);
+            badge.innerHTML = '<span class="dot"></span> ' + short;
+            badge.style.display = 'flex';
+          } else {
+            badge.style.display = 'none';
+          }
+        }
+      }
+
+      function openTonConnectModal() {
+        if (tonConnectUI) {
+          tonConnectUI.openModal();
+        } else {
+          tg?.showAlert?.('Ошибка инициализации TON Connect');
+        }
+      }
+
+      async function disconnectTonWallet() {
+        try {
+          if (tonConnectUI && tonConnectUI.connected) {
+            await tonConnectUI.disconnect();
+            tonWalletAddress = null;
+            updateWalletUI();
+            tg?.showAlert?.('Кошелёк отключён');
+          }
+        } catch (error) {
+          console.error('[TON] Disconnect error:', error);
+        }
+      }
+
+      const TARIFFS = {
+        stars: [
+          { id: "stars-1", name: "Базовый", desc: "1 месяц доступа", amount: 99, period: "⭐", recommended: false },
+          { id: "stars-12", name: "Лучшая цена", desc: "12 месяцев доступа", amount: 999, period: "⭐", recommended: true },
+        ],
+        ton: [
+          { id: "ton-1", name: "Базовый", desc: "1 месяц доступа", amount: 1, period: "TON 💎", recommended: false },
+          { id: "ton-12", name: "Лучшая цена", desc: "12 месяцев доступа", amount: 9, period: "TON 💎", recommended: true },
+        ],
+      };
+
+      function getClientId() {
+        let id = localStorage.getItem(EXTERNAL_ID_KEY);
+        if (!id) {
+          id = `guest-${Date.now()}`;
+          localStorage.setItem(EXTERNAL_ID_KEY, id);
+        }
+        return id;
+      }
+
+      async function apiJson(url, options = {}) {
+        const response = await fetch(url, {
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+          ...options,
+        });
+        if (!response.ok) {
+          const detail = await response.text();
+          throw new Error(detail || `Request failed: ${response.status}`);
+        }
+        return response.json();
+      }
+
+      async function loadUser() {
+        const externalId = getClientId();
+        try {
+          const user = await apiJson(`/api/users/${externalId}`);
+          userData = user;
+        } catch {
+          userData = {
+            id: externalId,
+            nickname: "Гость",
+            premium: false,
+            premiumDaysLeft: 0,
+            premiumExpiresOn: null,
+          };
+        }
+      }
+
+      async function loadPremiumStatus() {
+        try {
+          const status = await apiJson(`/api/premium/status?external_id=${getClientId()}`);
+          userData.premiumActive = status.active;
+          userData.premiumDaysLeft = status.days_left;
+          userData.premiumExpiresOn = status.expires_on;
+        } catch {
+          userData.premiumActive = false;
+          userData.premiumDaysLeft = 0;
+          userData.premiumExpiresOn = null;
+        }
+      }
+
+      function formatDate(isoDate) {
+        if (!isoDate) return "";
+        const date = new Date(isoDate);
+        return date.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+
+      function render() {
+        if (!userData) {
+          document.getElementById("root").innerHTML = `
+            <div class="loading">
+              <div class="spinner"></div>
+            </div>
+          `;
+          return;
+        }
+
+        const isActive = userData.premiumActive;
+        const expiresOn = formatDate(userData.premiumExpiresOn);
+
+        document.getElementById("root").innerHTML = `
+          <section class="screen">
+            <div class="header">
+              <h1>Подписка</h1>
+              <div class="header-actions">
+                <div id="wallet-connected-badge" class="wallet-connected" style="display:none;" onclick="disconnectTonWallet()">
+                  <span class="dot"></span>
+                </div>
+                <button class="icon-btn" data-page="premium" onclick="location.href='/premium'">💎</button>
+                <button class="icon-btn" data-page="earn" onclick="location.href='/earn'">⭐</button>
+                <button class="icon-btn" data-page="profile" onclick="location.href='/profile'">⚙️</button>
+              </div>
+            </div>
+
+            <div class="card panel premium-card">
+              <div class="premium-header">
+                <div class="premium-icon">💎</div>
+                <div class="premium-info">
+                  <div class="premium-title">EathWM Premium</div>
+                  <p class="premium-subtitle">ПИТАЙТЕСЬ ОСОЗНАННО С ИИ</p>
+                </div>
+              </div>
+              <div class="status-block">
+                <div class="status-label">СТАТУС</div>
+                <div class="status-value ${isActive ? "active" : "inactive"}">
+                  ${isActive ? `✓ Активна до ${expiresOn}` : "✗ Не активна"}
+                </div>
+              </div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab ${activeTab === "stars" ? "active" : ""}" onclick="setTab('stars')">
+                <span>⭐</span> STARS
+              </button>
+              <button class="tab ${activeTab === "ton" ? "active" : ""}" onclick="setTab('ton')">
+                <span>💎</span> TON
+              </button>
+            </div>
+
+            <div class="tariff-list">
+              ${TARIFFS[activeTab].map(t => `
+                <div class="tariff-card">
+                  <div class="tariff-info">
+                    <div class="tariff-name">
+                      ${t.name}
+                      ${t.recommended ? '<span class="badge">СОВЕТУЕМ</span>' : ''}
+                    </div>
+                    <p class="tariff-desc">${t.desc}</p>
+                  </div>
+                  <div class="tariff-action">
+                    <div class="tariff-price">
+                      <div class="tariff-amount">${t.amount} ${t.period}</div>
+                    </div>
+                    <button class="buy-btn" onclick="buyTariff('${t.id}', ${t.amount}, '${activeTab}')">→</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="card panel referral-card">
+              <div class="referral-title">Приглашай и получай! 🎁</div>
+              <p class="referral-desc">Пригласи друга и получи 3 дня Premium + 150 EatCoin</p>
+              <button class="referral-btn" onclick="inviteFriend()">Пригласить друга</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function setTab(tab) {
+        activeTab = tab;
+        render();
+      }
+
+      async function buyTariff(tariffId, amount, type) {
+        const externalId = getClientId();
+
+        if (type === "stars") {
+          // Telegram Stars
+          if (tg?.openInvoice) {
+            const invoiceUrl = `https://t.me/${tg.initDataUnsafe?.user?.username || 'eathwm_bot'}?start=premium_${tariffId}`;
+            tg.openInvoice(invoiceUrl, async (status) => {
+              if (status === "paid") {
+                try {
+                  const days = tariffId.includes('12') ? 365 : 30;
+                  await apiJson("/api/premium/activate", {
+                    method: "POST",
+                    body: JSON.stringify({ external_id: externalId, days: days }),
+                  });
+                  tg?.showAlert?.("✅ Premium активирован!");
+                  await loadPremiumStatus();
+                  render();
+                } catch (error) {
+                  tg?.showAlert?.("Ошибка активации: " + error.message);
+                }
+              }
+            });
+          } else {
+            tg?.showAlert?.(`Оплата ${amount} ⭐`);
+          }
+        } else {
+          // TON оплата
+          try {
+            if (!tonWalletAddress) {
+              openTonConnectModal();
+              return;
+            }
+
+            const confirmMsg = `Подтвердите оплату:\n\n${amount} TON\nза Premium подписку`;
+
+            if (tg?.showConfirm) {
+              const confirmed = await new Promise(resolve => {
+                tg.showConfirm(confirmMsg, resolve);
+              });
+              if (!confirmed) return;
+            }
+
+            const { address } = await apiJson("/api/premium/ton-address");
+
+            const transaction = {
+              validUntil: Math.floor(Date.now() / 1000) + 600,
+              messages: [
+                {
+                  address: address,
+                  amount: (amount * 1e9).toString(),
+                  payload: ""
+                }
+              ]
+            };
+
+            const result = await tonConnectUI.sendTransaction(transaction);
+
+            if (result) {
+              const days = tariffId.includes('12') ? 365 : 30;
+              await apiJson("/api/premium/activate", {
+                method: "POST",
+                body: JSON.stringify({
+                  external_id: externalId,
+                  days: days,
+                  payment_method: "ton",
+                  transaction_hash: result.boc
+                }),
+              });
+
+              tg?.showAlert?.("✅ Premium активирован через TON!");
+              await loadPremiumStatus();
+              render();
+            }
+          } catch (error) {
+            console.error('[TON] Payment error:', error);
+            if (error.code === 300) {
+              tg?.showAlert?.("Оплата отменена");
+            } else {
+              tg?.showAlert?.("Ошибка оплаты: " + error.message);
+            }
+          }
+        }
+      }
+
+      async function inviteFriend() {
+        try {
+          const { link } = await apiJson(`/api/referral/link?external_id=${getClientId()}`);
+
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(link);
+            tg?.showAlert?.("✅ Реферальная ссылка скопирована!\n\n" + link);
+          } else {
+            tg?.showAlert?.("Скопируйте ссылку:\n" + link);
+          }
+
+          if (tg?.switchInlineQuery) {
+            tg.switchInlineQuery(link);
+          }
+        } catch (error) {
+          tg?.showAlert?.("Ошибка: " + error.message);
+        }
+      }
+
+      function setActiveHeaderBtn(page) {
+        document.querySelectorAll('[data-page]').forEach(btn => {
+          btn.style.background = btn.dataset.page === page
+            ? '#ffffff'
+            : '#1e2737';
+        });
+      }
+
+      async function init() {
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          tg.setHeaderColor?.("#0e1117");
+          tg.setBackgroundColor?.("#0e1117");
+        }
+
+        initTonConnect();
+
+        await loadUser();
+        await loadPremiumStatus();
+        render();
+        setActiveHeaderBtn('premium');
+      }
+
+      init();
+    </script>
+  </body>
+</html>

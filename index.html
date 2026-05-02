@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>EathWM - Telegram Mini App</title>
+    <link rel="stylesheet" href="/src/styles.css?v=55" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <style>
+      @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+      @keyframes scaleIn { from { transform:scale(0.7); opacity:0 } to { transform:scale(1); opacity:1 } }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- STREAK MODAL -->
+    <div id="streak-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:2100; background:linear-gradient(180deg, #0d1525 0%, #1a1025 100%); flex-direction:column; align-items:center; padding:20px; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; width:100%; max-width:350px; margin-bottom:20px; position:relative;">
+        <div class="streak-freeze-badge" style="background:#1e2737; border:1px solid #2a3d5e; color:white; padding:8px 14px; border-radius:20px; font-size:14px; font-weight:700;">❄️ 0</div>
+        <button id="streak-close-btn" style="background:#1e2737; border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:18px; position:absolute; right:0;">×</button>
+      </div>
+      
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; max-width:350px;">
+        <!-- Fire Icon -->
+        <div style="width:120px; height:120px; border-radius:50%; background:linear-gradient(135deg, #ff6b35, #ff3d00); display:grid; place-items:center; font-size:64px; margin-bottom:20px; box-shadow:0 10px 40px rgba(255,107,53,0.4);">
+          🔥
+        </div>
+        
+        <!-- Streak Count -->
+        <div class="streak-count" style="font-size:56px; font-weight:800; color:white; line-height:1;">0</div>
+        <div class="streak-label" style="font-size:14px; color:#8a95a8; margin-top:8px; text-transform:uppercase; letter-spacing:1px;">дней</div>
+        
+        <div style="font-size:12px; color:#5a6370; margin-top:6px;">ТВОЙ ТЕКУЩИЙ СТРИК</div>
+      </div>
+
+      <!-- Week Section -->
+      <div style="width:100%; max-width:350px; margin:20px 0;">
+        <div style="font-size:11px; color:#5a6370; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px;">ЭТА НЕДЕЛЯ</div>
+        <div class="streak-week-days" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:8px;">
+          <!-- Days will be rendered here -->
+        </div>
+      </div>
+
+      <!-- Best Result -->
+      <div class="streak-best" style="background:#1e2737; border:1px solid #2a3d5e; color:#ff6b35; padding:12px 20px; border-radius:20px; font-size:14px; font-weight:700; margin-bottom:20px;">
+        Лучший результат: 🔥 0
+      </div>
+    </div>
+
+    <!-- WHEEL MODAL -->
+    <div id="wheel-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:2000; background:#0d1525; flex-direction:column; align-items:center; padding:20px; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; width:100%; max-width:350px; margin-bottom:20px;">
+        <span style="color:white; font-size:18px; font-weight:700;">Испытай удачу</span>
+        <button id="wheel-close-btn" style="background:#1e2737; border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:18px;">×</button>
+      </div>
+      <canvas id="wheel-canvas" width="310" height="310" style="display:block; margin:0 auto;"></canvas>
+      <div id="wheel-balance" style="color:white; margin:16px 0; font-size:16px;">БАЛАНС: 0 EatCoin</div>
+      <button id="wheel-spin-btn" style="background:#1e2d4a; border:1px solid #2a3d5e; color:white; padding:16px 40px; border-radius:14px; font-size:16px; font-weight:700; cursor:pointer; width:100%; max-width:350px;">КРУТИТЬ<br><small style="color:#8a95a8;">FREE SPIN</small></button>
+      <div id="wheel-status" style="color:#8a95a8; font-size:12px; margin-top:8px;"></div>
+    </div>
+
+    <!-- Скрытые input для камеры и галереи -->
+    <input type="file" id="camera-input" accept="image/*" capture style="visibility:hidden;position:absolute;width:0;height:0;overflow:hidden;" />
+    <input type="file" id="gallery-input" accept="image/*" style="visibility:hidden;position:absolute;width:0;height:0;overflow:hidden;" />
+
+    <script type="module" src="/src/main.js?v=156"></script>
+    <script>
+      // WHEEL FORTUNE — 12 секторов (синхронизировано с backend)
+      const WHEEL_SEGMENTS = [
+        {label:'5🪙',       prize:'coins_5'},
+        {label:'10🪙',      prize:'coins_10'},
+        {label:'20🪙',      prize:'coins_20'},
+        {label:'50🪙',      prize:'coins_50'},
+        {label:'100🪙',     prize:'coins_100'},
+        {label:'⚡',         prize:'booster'},
+        {label:'❄️',         prize:'freeze'},
+        {label:'⭐500',      prize:'coins_500'},
+        {label:'1000🪙',    prize:'coins_1000'},
+        {label:'30Д💎',     prize:'premium_30d'},
+        {label:'1ГОД👑',    prize:'premium_365d'},
+        {label:'❌',         prize:'nothing'},
+      ];
+
+      let wheelAngle = 0;
+      let wheelSpinning = false;
+
+      // Получаем userId из appState или Telegram
+      function getUserId() {
+        try {
+          // Пробуем из appState.userData
+          if (window.appState && window.appState.userData && window.appState.userData.id) {
+            console.log('[getUserId] Из appState:', window.appState.userData.id);
+            return window.appState.userData.id;
+          }
+
+          // Пробуем из Telegram
+          const tg = window.Telegram?.WebApp;
+          const tgUser = tg?.initDataUnsafe?.user;
+          if (tgUser?.id) {
+            console.log('[getUserId] Из Telegram:', tgUser.id);
+            return String(tgUser.id);
+          }
+
+          // Пробуем из localStorage
+          const clientId = localStorage.getItem('eathwm_client_id');
+          if (clientId) {
+            console.log('[getUserId] Из localStorage:', clientId);
+            return clientId;
+          }
+        } catch (e) {
+          console.error('[getUserId] Ошибка:', e);
+        }
+
+        console.error('[getUserId] userId не найден');
+        return null;
+      }
+
+      function drawWheel(angle) {
+        const canvas = document.getElementById('wheel-canvas');
+        if (!canvas) {
+          console.error('[drawWheel] Canvas не найден');
+          return;
+        }
+        const ctx = canvas.getContext('2d');
+        const cx = 155, cy = 155, r = 140;
+        const seg = WHEEL_SEGMENTS.length;
+        const arc = (Math.PI * 2) / seg;
+
+        ctx.clearRect(0, 0, 310, 310);
+
+        for (let i = 0; i < seg; i++) {
+          const start = angle + i * arc;
+          const end = start + arc;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, end);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? '#1e3050' : '#1a2a44';
+          ctx.fill();
+          ctx.strokeStyle = '#0d1525';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = 'white';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText(WHEEL_SEGMENTS[i].label, r - 10, 5);
+          ctx.restore();
+        }
+
+        // Центр
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.fillStyle = '#0d1525';
+        ctx.fill();
+        ctx.strokeStyle = '#3a5080';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Стрелка сверху
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, 10);
+        ctx.lineTo(cx + 10, 10);
+        ctx.lineTo(cx, 30);
+        ctx.closePath();
+        ctx.fillStyle = 'white';
+        ctx.fill();
+
+        console.log('[drawWheel] Колесо нарисовано, угол:', angle);
+      }
+
+      function openWheelModal() {
+        console.log('[openWheelModal] Открытие модала');
+        const userId = getUserId();
+        console.log('[openWheelModal] userId:', userId);
+        
+        const modal = document.getElementById('wheel-modal');
+        if (!modal) {
+          console.error('[openWheelModal] Модал не найден');
+          return;
+        }
+        modal.style.display = 'flex';
+        wheelAngle = 0;
+        drawWheel(0);
+        checkCanSpin();
+      }
+
+      function closeWheelModal() {
+        const modal = document.getElementById('wheel-modal');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+      }
+
+      async function checkCanSpin() {
+        const userId = getUserId();
+        console.log('[checkCanSpin] userId:', userId);
+
+        if (!userId) {
+          document.getElementById('wheel-status').textContent = 'Ошибка: пользователь не найден';
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/spin/can?external_id=' + encodeURIComponent(userId));
+          const data = await res.json();
+          const btn = document.getElementById('wheel-spin-btn');
+          const status = document.getElementById('wheel-status');
+          const balanceEl = document.getElementById('wheel-balance');
+
+          // Обновляем баланс
+          let userBalance = 0;
+          if (window.appState && window.appState.userData) {
+            userBalance = window.appState.userData.eatCoins || 0;
+            balanceEl.textContent = 'БАЛАНС: ' + userBalance + ' EatCoin';
+          }
+
+          if (data.can_spin) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            // FREE SPIN если баланс < 20, иначе — за 20 монет
+            if (userBalance < 20) {
+              btn.innerHTML = 'КРУТИТЬ<br><small style="color:#4ade80;">🎁 FREE SPIN</small>';
+              status.textContent = '';
+            } else {
+              btn.innerHTML = 'КРУТИТЬ<br><small style="color:#f59e0b;">-20 🪙</small>';
+              status.textContent = '';
+            }
+          } else {
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            status.textContent = 'СЛЕДУЮЩИЙ ПОДАРОК ЗАВТРА';
+          }
+        } catch(e) {
+          console.error('[checkCanSpin] Ошибка:', e);
+          status.textContent = 'Ошибка: ' + e.message;
+        }
+      }
+
+      async function spinWheel() {
+        if (wheelSpinning) return;
+        wheelSpinning = true;
+
+        const btn = document.getElementById('wheel-spin-btn');
+        btn.disabled = true;
+
+        const userId = getUserId();
+        console.log('[spinWheel] userId для спина:', userId);
+
+        if (!userId) {
+          alert('Ошибка: пользователь не найден');
+          wheelSpinning = false;
+          btn.disabled = false;
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/spin', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({external_id: userId})
+          });
+          const data = await res.json();
+
+          console.log('[spinWheel] Результат:', data);
+
+          // Вычисляем угол чтобы сектор prizeIndex оказался под стрелкой (сверху = 3π/2)
+          const prizeIndex = data.sector_index !== undefined
+            ? data.sector_index
+            : WHEEL_SEGMENTS.findIndex(s => s.prize === data.prize);
+
+          const seg = WHEEL_SEGMENTS.length;
+          const arc = (Math.PI * 2) / seg;
+
+          // Нужно чтобы после вращения: wheelAngle + delta mod 2π = 3π/2 - prizeIndex*arc - arc/2
+          // finalAngle mod 2π = 3π/2 - prizeIndex*arc - arc/2 (сектор под стрелкой)
+          const finalMod = (3 * Math.PI / 2) - (prizeIndex * arc) - (arc / 2);
+
+          // Текущий угол mod 2π
+          const currentMod = wheelAngle % (Math.PI * 2);
+
+          // Сколько нужно докрутить (delta) = finalMod - currentMod + полные обороты
+          let delta = finalMod - currentMod;
+          if (delta < 0) delta += Math.PI * 2;  // всегда вперёд
+          delta += Math.PI * 2 * 6;  // +6 полных оборотов для красоты
+
+          console.log(`[spinWheel] Бэкенд сектор: ${data.sector_index}, label: "${data.reward_label}"`);
+          console.log(`[spinWheel] prizeIndex=${prizeIndex}, seg=${seg}, arc=${arc.toFixed(4)}`);
+          console.log(`[spinWheel] wheelAngle=${wheelAngle.toFixed(4)}, currentMod=${currentMod.toFixed(4)}`);
+          console.log(`[spinWheel] finalMod=${finalMod.toFixed(4)}, delta=${delta.toFixed(4)}`);
+          console.log(`[spinWheel] Итоговый сектор под стрелкой: "${WHEEL_SEGMENTS[prizeIndex]?.label}"`);
+
+          // Используем delta вместо targetAngle
+          const startAngle = wheelAngle;
+          const duration = 5000;
+          const start = performance.now();
+
+          function animate(now) {
+            const elapsed = now - start;
+            const t = Math.min(elapsed / duration, 1);
+            const ease = 1 - Math.pow(1 - t, 4);
+            wheelAngle = startAngle + delta * ease;
+            drawWheel(wheelAngle);
+
+            if (t < 1) {
+              requestAnimationFrame(animate);
+            } else {
+              wheelSpinning = false;
+              document.getElementById('wheel-balance').textContent = 'БАЛАНС: ' + (data.new_balance || 0) + ' EatCoin';
+
+              // Показываем модалку с наградой
+              const rewardLabel = data.reward_label || data.prize || 'Приз';
+              showSpinResultModal(rewardLabel, data.new_balance || 0, data.reward_type);
+
+              // Обновляем данные в приложении
+              if (window.appState && window.appState.userData) {
+                window.appState.userData.eatCoins = data.new_balance || 0;
+                if (typeof render === 'function') render();
+              }
+
+              checkCanSpin();
+            }
+          }
+          requestAnimationFrame(animate);
+
+        } catch(e) {
+          console.error('[spinWheel] Ошибка:', e);
+          wheelSpinning = false;
+          btn.disabled = false;
+          alert('Ошибка: ' + e.message);
+        }
+      }
+
+      // Модалка результата спина
+      function showSpinResultModal(rewardLabel, newBalance, rewardType) {
+        // Определяем эмодзи и цвет по типу награды
+        let emoji = '🎉';
+        let color = '#4ade80';
+        if (rewardType === 'nothing') { emoji = '😔'; color = '#8a95a8'; }
+        else if (rewardType === 'premium') { emoji = '💎'; color = '#a855f7'; }
+        else if (rewardType === 'booster') { emoji = '⚡'; color = '#eab308'; }
+        else if (rewardType === 'freeze') { emoji = '❄️'; color = '#3b82f6'; }
+        else if (rewardType === 'coins') { emoji = '🪙'; color = '#f59e0b'; }
+
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+          position:fixed; top:0; left:0; right:0; bottom:0;
+          background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center;
+          z-index:10000; animation: fadeIn 0.3s ease;
+        `;
+        overlay.innerHTML = `
+          <div style="
+            background:#1a2332; border-radius:20px; padding:32px 24px; text-align:center;
+            max-width:300px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.5);
+            animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+          ">
+            <div style="font-size:64px; margin-bottom:16px;">${emoji}</div>
+            <div style="font-size:20px; font-weight:700; color:${color}; margin-bottom:8px;">${rewardLabel}</div>
+            <div style="font-size:13px; color:#8a95a8; margin-bottom:20px;">Новый баланс: ${newBalance} EatCoin</div>
+            <button onclick="this.closest('div').parentElement.remove()" style="
+              background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; border:none;
+              padding:12px 32px; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer;
+            ">КРУТО!</button>
+          </div>
+        `;
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+        document.body.appendChild(overlay);
+      }
+
+      // STREAK MODAL FUNCTIONS
+      let streakData = null;
+
+      function openStreakModal() {
+        const userId = getUserId();
+        console.log('[streak] userId:', userId);
+        if (!userId) {
+          alert('Пользователь не найден');
+          return;
+        }
+
+        const modal = document.getElementById('streak-modal');
+        if (!modal) {
+          console.error('[streak] modal not found');
+          return;
+        }
+        modal.style.display = 'flex';
+
+        // Загружаем данные
+        console.log('[streak] Запрос к /api/streak');
+        fetch('/api/streak', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({external_id: userId})
+        })
+        .then(r => {
+          console.log('[streak] Response status:', r.status);
+          return r.json();
+        })
+        .then(data => {
+          console.log('[streak] Данные:', data);
+          streakData = data;
+          renderStreakModal(data);
+        })
+        .catch(e => console.error('[streak] Ошибка:', e));
+      }
+
+      function closeStreakModal() {
+        const modal = document.getElementById('streak-modal');
+        if (modal) modal.style.display = 'none';
+      }
+
+      function getDaysText(count) {
+        if (count >= 5 && count <= 20) return 'дней';
+        const lastDigit = count % 10;
+        if (lastDigit === 1) return 'день';
+        if (lastDigit >= 2 && lastDigit <= 4) return 'дня';
+        return 'дней';
+      }
+
+      function renderStreakModal(data) {
+        if (!data) return;
+
+        // Обновляем бейдж заморозок
+        const freezeBadge = document.querySelector('.streak-freeze-badge');
+        if (freezeBadge) {
+          freezeBadge.innerHTML = `❄️ ${data.freeze_count}`;
+        }
+
+        // Обновляем основной стрик
+        const streakCount = document.querySelector('.streak-count');
+        const streakLabel = document.querySelector('.streak-label');
+        if (streakCount) streakCount.textContent = data.current_streak;
+        if (streakLabel) {
+          const daysText = getDaysText(data.current_streak);
+          streakLabel.textContent = daysText;
+        }
+
+        // Обновляем дни недели
+        const weekContainer = document.querySelector('.streak-week-days');
+        if (weekContainer && data.week_days) {
+          weekContainer.innerHTML = data.week_days.map(day => `
+            <div class="streak-day-col">
+              <div class="streak-day-name">${day.day_name}</div>
+              <div class="streak-day-circle ${day.completed ? 'completed' : ''} ${day.is_today ? 'today' : ''}">
+                ${day.completed ? '✓' : day.day_num}
+              </div>
+              <div class="streak-day-date">${day.day_num}</div>
+            </div>
+          `).join('');
+        }
+
+        // Обновляем лучший результат
+        const bestResult = document.querySelector('.streak-best');
+        if (bestResult) {
+          bestResult.textContent = `Лучший результат: 🔥 ${data.best_streak}`;
+        }
+      }
+
+      // Обработчики
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('wheel-close-btn').addEventListener('click', closeWheelModal);
+        document.getElementById('wheel-spin-btn').addEventListener('click', spinWheel);
+        document.getElementById('streak-close-btn').addEventListener('click', closeStreakModal);
+
+        // Обработчик для заморозки
+        const freezeBadge = document.querySelector('.streak-freeze-badge');
+        if (freezeBadge) {
+          freezeBadge.style.cursor = 'pointer';
+          freezeBadge.addEventListener('click', async () => {
+            const userId = getUserId();
+            if (!userId) {
+              alert('Пользователь не найден');
+              return;
+            }
+
+            if (!streakData || streakData.freeze_count <= 0) {
+              alert('Нет заморозок доступных');
+              return;
+            }
+
+            if (confirm('Использовать заморозку? Пропущенный день будет засчитан.')) {
+              try {
+                const response = await fetch('/api/streak/use-freeze', {
+                  method: 'POST',
+                  headers: {'Content-Type': 'application/json'},
+                  body: JSON.stringify({external_id: userId})
+                });
+
+                if (response.ok) {
+                  const result = await response.json();
+                  // Обновляем данные после заморозки
+                  openStreakModal(); // Перезагружаем
+                  alert('✅ Заморозка использована!');
+                } else {
+                  alert('Ошибка использования заморозки');
+                }
+              } catch (e) {
+                console.error('[freeze] Ошибка:', e);
+                alert('Ошибка сети');
+              }
+            }
+          });
+        }
+
+        // Экспорт функции
+        window.openWheelModal = openWheelModal;
+        window.closeWheelModal = closeWheelModal;
+        window.openStreakModal = openStreakModal;
+        window.closeStreakModal = closeStreakModal;
+
+        // Проверяем что streak функции доступны
+        console.log('[streak] openStreakModal loaded:', typeof window.openStreakModal);
+      });
+    </script>
+  </body>
+</html>

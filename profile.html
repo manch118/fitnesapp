@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0b0f14" />
+    <title>EathWM - Профиль</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --bg-card: #151a23;
+        --bg-card-hover: #1c232e;
+        --bg-input: #2a2f38;
+        --text: #ffffff;
+        --text-secondary: #8b949e;
+        --text-muted: #5a6370;
+        --divider: rgba(255, 255, 255, 0.08);
+        --accent: #4ade80;
+        --emerald: #22c55e;
+        --emerald-hover: #16a34a;
+        --danger: #ef4444;
+        --purple: #a855f7;
+        --white: #ffffff;
+        --radius-lg: 20px;
+        --radius-md: 16px;
+        --radius-sm: 12px;
+        --card-bg: #1a1f2e;
+        --card-bg-hover: #242a38;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+        font-size: 16px;
+      }
+
+      body {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+        font-family: inherit;
+        background: none;
+      }
+
+      #root {
+        max-width: 560px;
+        margin: 0 auto;
+        min-height: 100vh;
+        padding: 20px 16px 160px;
+      }
+
+      .screen {
+        animation: fade-in 0.3s ease;
+      }
+
+      /* HEADER */
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .header-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        font-size: 20px;
+        display: grid;
+        place-items: center;
+        transition: background 0.2s ease;
+      }
+
+      .header-btn:hover {
+        background: var(--bg-card-hover);
+      }
+
+      .header-btn.active {
+        background: var(--white);
+      }
+
+      /* CARD */
+      .card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+      }
+
+      /* USER CARD */
+      .user-card {
+        position: relative;
+        margin-bottom: 24px;
+        padding: 32px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .user-avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4ade80 0%, #a855f7 100%);
+        display: grid;
+        place-items: center;
+        font-size: 40px;
+        font-weight: 700;
+        color: var(--white);
+        flex-shrink: 0;
+        box-shadow: 0 4px 20px rgba(74, 222, 128, 0.3);
+      }
+
+      .user-name {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+        text-align: center;
+      }
+
+      .theme-switch {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .theme-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        font-size: 18px;
+        display: grid;
+        place-items: center;
+        transition: all 0.25s ease;
+        background: var(--bg-input);
+      }
+
+      .theme-btn.active {
+        background: var(--emerald);
+      }
+
+      /* SECTION LABEL */
+      .section-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        padding-left: 4px;
+      }
+
+      /* PRIVACY */
+      .privacy-card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 20px;
+      }
+
+      .privacy-title {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .privacy-desc {
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.4;
+      }
+
+      .toggle {
+        width: 48px;
+        height: 28px;
+        border-radius: 14px;
+        background: var(--bg-input);
+        position: relative;
+        transition: background 0.25s ease;
+        flex-shrink: 0;
+      }
+
+      .toggle.active {
+        background: var(--purple);
+      }
+
+      .toggle-knob {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        background: var(--white);
+        transition: transform 0.25s ease;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        color: var(--purple);
+      }
+
+      .toggle.active .toggle-knob {
+        transform: translateX(20px);
+      }
+
+      .toggle-knob::after {
+        content: '✓';
+        font-weight: bold;
+      }
+
+      /* PROFILE ROWS */
+      .profile-rows {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .profile-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--divider);
+        cursor: pointer;
+        margin: 0 -4px;
+        padding-left: 4px;
+        padding-right: 4px;
+        border-radius: 8px;
+        transition: background 0.2s ease;
+      }
+
+      .profile-row:hover {
+        background: var(--bg-card-hover);
+      }
+
+      .profile-row:first-child {
+        padding-top: 4px;
+      }
+
+      .profile-row:last-child {
+        border-bottom: none;
+        padding-bottom: 4px;
+      }
+
+      .profile-row-label {
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .profile-row-static {
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .profile-row-input {
+        width: 80px;
+        background: transparent;
+        border: none;
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-align: right;
+        padding: 0;
+      }
+
+      .profile-row-input:focus {
+        outline: none;
+      }
+
+      .profile-row-unit {
+        font-size: 13px;
+        color: var(--text-muted);
+        min-width: 24px;
+        font-weight: 500;
+        margin-left: 6px;
+        text-transform: lowercase;
+      }
+
+      /* GENDER */
+      .gender-card {
+        padding: 20px;
+      }
+
+      .gender-label {
+        font-size: 16px;
+        color: var(--text);
+        margin-bottom: 16px;
+      }
+
+      .gender-switch {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+      }
+
+      .gender-btn {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: var(--bg-input);
+        color: var(--text-secondary);
+        font-size: 18px;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+      }
+
+      .gender-btn.active {
+        background: var(--bg-card);
+        color: var(--emerald);
+        border-color: var(--emerald);
+      }
+
+      /* COMBINED CARD */
+      .combined-card {
+        display: flex;
+        flex-direction: column;
+        padding: 4px 0;
+      }
+
+      .combined-section {
+        padding: 8px 0;
+      }
+
+      .combined-section:first-child {
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--divider);
+      }
+
+      .combined-section:last-child {
+        padding-top: 8px;
+      }
+
+      .combined-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 14px;
+      }
+
+      /* DROPDOWN */
+      .dropdown {
+        position: relative;
+      }
+
+      .dropdown-btn {
+        width: 100%;
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        background: var(--bg-input);
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: background 0.2s ease;
+      }
+
+      .dropdown-btn:hover {
+        background: var(--bg-card-hover);
+      }
+
+      .dropdown-arrow {
+        font-size: 14px;
+        color: var(--text-muted);
+        transition: transform 0.25s ease;
+      }
+
+      .dropdown-arrow.open {
+        transform: rotate(180deg);
+      }
+
+      .dropdown-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        background: var(--bg-card);
+        border-radius: var(--radius-md);
+        z-index: 100;
+        display: none;
+        padding: 8px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      }
+
+      .dropdown-menu.open {
+        display: block;
+      }
+
+      .dropdown-item {
+        padding: 14px 16px;
+        font-size: 15px;
+        color: var(--text);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .dropdown-item:hover {
+        background: var(--bg-input);
+      }
+
+      .dropdown-item.active {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--emerald);
+      }
+
+      /* DAILY CALORIES */
+      .daily-card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 20px;
+      }
+
+      .daily-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .daily-label {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text);
+      }
+
+      .daily-value {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .daily-input {
+        width: 100px;
+        background: var(--bg-input);
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--text);
+        text-align: center;
+        padding: 10px 12px;
+      }
+
+      .daily-input:focus {
+        outline: none;
+        background: var(--bg-card-hover);
+      }
+
+      .daily-unit {
+        font-size: 14px;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .calc-btn {
+        width: 100%;
+        height: 52px;
+        border-radius: 16px;
+        background: var(--emerald);
+        color: var(--white);
+        font-size: 14px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        transition: background 0.2s ease;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .calc-btn:hover {
+        background: var(--emerald-hover);
+      }
+
+      /* LEGAL */
+      .legal-card {
+        display: flex;
+        flex-direction: column;
+        padding: 4px 0;
+      }
+
+      .legal-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--divider);
+        cursor: pointer;
+        border-radius: var(--radius-md);
+        margin: 0 4px;
+        transition: background 0.2s ease;
+      }
+
+      .legal-item:hover {
+        background: var(--bg-card-hover);
+      }
+
+      .legal-item:last-child {
+        border-bottom: none;
+      }
+
+      .legal-item.delete .legal-text {
+        color: var(--danger);
+      }
+
+      .legal-text {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .legal-arrow {
+        font-size: 16px;
+        color: var(--text-muted);
+      }
+
+      /* SAVE BUTTON */
+      .save-btn {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        width: calc(100% - 32px);
+        max-width: 520px;
+        height: 56px;
+        border-radius: var(--radius-md);
+        background: var(--emerald);
+        color: var(--white);
+        font-size: 16px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        z-index: 100;
+        opacity: 0;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+      }
+
+      .save-btn.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      .save-btn.hide {
+        transform: translateX(-50%) translateY(100px);
+        opacity: 0;
+      }
+
+      /* TOAST */
+      .toast {
+        position: fixed;
+        bottom: 90px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--bg-card);
+        border: 1px solid var(--emerald);
+        border-radius: var(--radius-md);
+        padding: 14px 28px;
+        color: var(--emerald);
+        font-size: 15px;
+        font-weight: 600;
+        z-index: 200;
+        opacity: 0;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      }
+
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      /* LOADING */
+      .loading {
+        display: grid;
+        place-items: center;
+        min-height: 300px;
+      }
+
+      .spinner {
+        width: 44px;
+        height: 44px;
+        border: 3px solid var(--bg-card);
+        border-top-color: var(--emerald);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 520px) {
+        #root {
+          padding-inline: 16px;
+        }
+
+        .header h1 {
+          font-size: 24px;
+        }
+
+        .user-avatar {
+          width: 88px;
+          height: 88px;
+          font-size: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <button class="save-btn" id="saveBtn" onclick="saveProfile()">Сохранить</button>
+    <div class="toast" id="toast">✓ Сохранено</div>
+
+    <script>
+      const tg = window.Telegram?.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor?.('#0d1117');
+        tg.setBackgroundColor?.('#0d1117');
+      }
+
+      const THEME_KEY = 'eathwm_theme';
+      const EXTERNAL_ID_KEY = 'eathwm_client_id';
+
+      let userData = null;
+      let draftData = {};
+      let hasChanges = false;
+
+      function loadTheme() {
+        return localStorage.getItem(THEME_KEY) || 'dark';
+      }
+
+      function applyTheme(theme) {
+        localStorage.setItem(THEME_KEY, theme);
+      }
+
+      function getExternalId() {
+        const tgUser = tg?.initDataUnsafe?.user;
+        if (tgUser?.id) {
+          return tgUser.id.toString();
+        }
+        let id = localStorage.getItem(EXTERNAL_ID_KEY);
+        if (!id) {
+          id = `guest-${Date.now()}`;
+          localStorage.setItem(EXTERNAL_ID_KEY, id);
+        }
+        return id;
+      }
+
+      async function apiJson(url, options = {}) {
+        const response = await fetch(url, {
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+          ...options,
+        });
+        if (!response.ok) {
+          const detail = await response.text();
+          throw new Error(detail || `Request failed: ${response.status}`);
+        }
+        return response.json();
+      }
+
+      async function loadUser() {
+        const externalId = getExternalId();
+        try {
+          userData = await apiJson(`/api/users/${externalId}`);
+        } catch {
+          userData = {
+            external_id: externalId,
+            nickname: "Гость",
+            weight: 60,
+            targetWeight: 55,
+            height: 170,
+            age: 25,
+            gender: "M",
+            goal: "lose",
+            activity: 1.375,
+            dailyCalories: 1800,
+            startWeight: 65,
+            inRating: true,
+          };
+        }
+        draftData = { ...userData };
+      }
+
+      const GOAL_MAP = {
+        lose: "Похудение",
+        maintain: "Поддержание",
+        gain: "Набор массы",
+      };
+
+      const ACTIVITY_MAP = {
+        1.2: "Минимальная (сидячий образ жизни)",
+        1.375: "Лёгкая (1–2 тренировки)",
+        1.55: "Средняя (3–5 тренировок)",
+        1.725: "Высокая (6–7 тренировок)",
+        1.9: "Очень высокая (спортсмен)",
+      };
+
+      function render() {
+        if (!userData) {
+          document.getElementById("root").innerHTML = `
+            <div class="loading">
+              <div class="spinner"></div>
+            </div>
+          `;
+          return;
+        }
+
+        const theme = loadTheme();
+        const firstLetter = (userData.nickname || "Г")[0].toUpperCase();
+
+        document.getElementById("root").innerHTML = `
+          <section class="screen">
+            <div class="header">
+              <h1>Профиль</h1>
+              <div class="header-actions">
+                <button class="header-btn" onclick="location.href='/premium'">💎</button>
+                <button class="header-btn" onclick="location.href='/earn'">🌟</button>
+                <button class="header-btn active" onclick="location.href='/profile'">⚙️</button>
+              </div>
+            </div>
+
+            <div class="card user-card">
+              <div class="user-avatar">${firstLetter}</div>
+              <div class="user-info">
+                <div class="user-name">${escapeHtml(userData.nickname || 'Гость')}</div>
+              </div>
+              <div class="theme-switch">
+                <button class="theme-btn ${theme === 'dark' ? 'active' : ''}" onclick="setTheme('dark')">🌞</button>
+                <button class="theme-btn ${theme === 'light' ? 'active' : ''}" onclick="setTheme('light')">🌙</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-label">ПРИВАТНОСТЬ</div>
+              <div class="card privacy-card">
+                <div class="privacy-title">Участвовать в рейтинге</div>
+                <div class="privacy-desc">Ваш результат будет виден в общем рейтинге</div>
+                <button class="toggle ${userData.inRating ? 'active' : ''}" onclick="togglePrivacy()" style="align-self: flex-end;">
+                  <div class="toggle-knob"></div>
+                </button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-label">ПРОФИЛЬ</div>
+              <div class="card">
+                <div class="profile-rows">
+                  <div class="profile-row">
+                    <span class="profile-row-label">Стартовый вес</span>
+                    <div class="profile-row-value">
+                      <span class="profile-row-static">${userData.startWeight ?? userData.weight}</span>
+                      <span class="profile-row-unit">кг</span>
+                    </div>
+                  </div>
+                  <div class="profile-row" onclick="editField('weight')">
+                    <span class="profile-row-label">Текущий вес</span>
+                    <div class="profile-row-value">
+                      ${renderEditableField('weight', draftData.weight, 'кг')}
+                    </div>
+                  </div>
+                  <div class="profile-row" onclick="editField('targetWeight')">
+                    <span class="profile-row-label">Желаемый вес</span>
+                    <div class="profile-row-value">
+                      ${renderEditableField('targetWeight', draftData.targetWeight, 'кг')}
+                    </div>
+                  </div>
+                  <div class="profile-row" onclick="editField('height')">
+                    <span class="profile-row-label">Рост</span>
+                    <div class="profile-row-value">
+                      ${renderEditableField('height', draftData.height, 'см')}
+                    </div>
+                  </div>
+                  <div class="profile-row" onclick="editField('age')">
+                    <span class="profile-row-label">Возраст</span>
+                    <div class="profile-row-value">
+                      ${renderEditableField('age', draftData.age, 'лет')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-label">ПОЛ</div>
+              <div class="card gender-card">
+                <div class="gender-label">Ваш пол</div>
+                <div class="gender-switch">
+                  <button class="gender-btn ${draftData.gender === 'M' ? 'active' : ''}" onclick="setGender('M')">М</button>
+                  <button class="gender-btn ${draftData.gender === 'F' ? 'active' : ''}" onclick="setGender('F')">Ж</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card combined-card">
+                <div class="combined-section">
+                  <div class="combined-label">Ваша цель</div>
+                  <div class="dropdown">
+                    <button class="dropdown-btn" onclick="toggleDropdown(event, 'goal')">
+                      <span>${GOAL_MAP[draftData.goal] || 'Похудение'}</span>
+                      <span class="dropdown-arrow" id="goalArrow">∨</span>
+                    </button>
+                    <div class="dropdown-menu" id="goalDropdown">
+                      <div class="dropdown-item ${draftData.goal === 'lose' ? 'active' : ''}" onclick="setGoal('lose')">Похудение</div>
+                      <div class="dropdown-item ${draftData.goal === 'maintain' ? 'active' : ''}" onclick="setGoal('maintain')">Поддержание</div>
+                      <div class="dropdown-item ${draftData.goal === 'gain' ? 'active' : ''}" onclick="setGoal('gain')">Набор массы</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="combined-section">
+                  <div class="combined-label">Активность</div>
+                  <div class="dropdown">
+                    <button class="dropdown-btn" onclick="toggleDropdown(event, 'activity')">
+                      <span>${ACTIVITY_MAP[draftData.activity] || ACTIVITY_MAP[1.375]}</span>
+                      <span class="dropdown-arrow" id="activityArrow">∨</span>
+                    </button>
+                    <div class="dropdown-menu" id="activityDropdown">
+                      <div class="dropdown-item ${draftData.activity === 1.2 ? 'active' : ''}" onclick="setActivity(1.2)">${ACTIVITY_MAP[1.2]}</div>
+                      <div class="dropdown-item ${draftData.activity === 1.375 ? 'active' : ''}" onclick="setActivity(1.375)">${ACTIVITY_MAP[1.375]}</div>
+                      <div class="dropdown-item ${draftData.activity === 1.55 ? 'active' : ''}" onclick="setActivity(1.55)">${ACTIVITY_MAP[1.55]}</div>
+                      <div class="dropdown-item ${draftData.activity === 1.725 ? 'active' : ''}" onclick="setActivity(1.725)">${ACTIVITY_MAP[1.725]}</div>
+                      <div class="dropdown-item ${draftData.activity === 1.9 ? 'active' : ''}" onclick="setActivity(1.9)">${ACTIVITY_MAP[1.9]}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-label">ДНЕВНАЯ ЦЕЛЬ</div>
+              <div class="card daily-card">
+                <div class="daily-row">
+                  <span class="daily-label">Цель</span>
+                  <div class="daily-value">
+                    <input type="number" class="daily-input" id="dailyCaloriesInput"
+                      value="${draftData.dailyCalories ?? ''}" min="800" max="5000" step="50"
+                      onclick="event.stopPropagation()"
+                      onchange="onFieldChange('dailyCalories', parseInt(this.value))">
+                    <span class="daily-unit">ККАЛ</span>
+                  </div>
+                </div>
+                <button class="calc-btn" onclick="calculateFormula()">✨ РАССЧИТАТЬ ФОРМУЛОЙ ✨</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-label">ПРАВОВАЯ ИНФОРМАЦИЯ</div>
+              <div class="card legal-card">
+                <div class="legal-item" onclick="openLegal('privacy')">
+                  <span class="legal-text">Политика конфиденциальности</span>
+                  <span class="legal-arrow">→</span>
+                </div>
+                <div class="legal-item" onclick="openLegal('terms')">
+                  <span class="legal-text">Условия использования</span>
+                  <span class="legal-arrow">→</span>
+                </div>
+                <div class="legal-item delete" onclick="deleteAccount()">
+                  <span class="legal-text">🗑 Удалить аккаунт</span>
+                  <span class="legal-arrow">→</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+
+        updateSaveButton();
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderEditableField(field, value, unit) {
+        const isEditing = draftData._editing === field;
+        if (isEditing) {
+          return `
+            <input type="number" class="profile-row-input" id="${field}Input"
+              value="${value ?? ''}" onclick="event.stopPropagation()"
+              onchange="onFieldChange('${field}', parseFloat(this.value))"
+              onkeypress="handleEnter(event, '${field}')">
+            <span class="profile-row-unit">${unit}</span>
+          `;
+        }
+        return `
+          <span style="font-size: 20px; font-weight: 600; color: var(--text-secondary);">${value ?? ''}</span>
+          <span class="profile-row-unit">${unit}</span>
+        `;
+      }
+
+      function editField(field) {
+        draftData._editing = field;
+        render();
+        const input = document.getElementById(`${field}Input`);
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }
+
+      function handleEnter(event, field) {
+        if (event.key === 'Enter') {
+          event.stopPropagation();
+          draftData._editing = null;
+          render();
+        }
+      }
+
+      function onFieldChange(field, value) {
+        draftData[field] = value;
+        draftData._editing = null;
+        hasChanges = true;
+        updateSaveButton();
+      }
+
+      function setGender(gender) {
+        draftData.gender = gender;
+        hasChanges = true;
+        updateSaveButton();
+        render();
+      }
+
+      function setGoal(goal) {
+        draftData.goal = goal;
+        hasChanges = true;
+        updateSaveButton();
+        closeDropdown('goal');
+        render();
+      }
+
+      function setActivity(activity) {
+        draftData.activity = activity;
+        hasChanges = true;
+        updateSaveButton();
+        closeDropdown('activity');
+        render();
+      }
+
+      function togglePrivacy() {
+        draftData.inRating = !draftData.inRating;
+        hasChanges = true;
+        updateSaveButton();
+        render();
+      }
+
+      function setTheme(theme) {
+        applyTheme(theme);
+        render();
+      }
+
+      function toggleDropdown(event, name) {
+        event.stopPropagation();
+        const menu = document.getElementById(`${name}Dropdown`);
+        const arrow = document.getElementById(`${name}Arrow`);
+        const isOpen = menu.classList.contains('open');
+
+        document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
+        document.querySelectorAll('.dropdown-arrow').forEach(a => a.classList.remove('open'));
+
+        if (!isOpen) {
+          menu.classList.add('open');
+          arrow.classList.add('open');
+        }
+      }
+
+      function closeDropdown(name) {
+        const menu = document.getElementById(`${name}Dropdown`);
+        const arrow = document.getElementById(`${name}Arrow`);
+        menu.classList.remove('open');
+        arrow.classList.remove('open');
+      }
+
+      function calculateFormula() {
+        const { weight, height, age, gender, activity } = draftData;
+        if (!weight || !height || !age) {
+          showToast(' Заполните все поля профиля');
+          return;
+        }
+
+        let bmr;
+        if (gender === 'M') {
+          bmr = 88.36 + (13.4 * weight) + (4.8 * height) - (5.7 * age);
+        } else {
+          bmr = 447.6 + (9.2 * weight) + (3.1 * height) - (4.3 * age);
+        }
+
+        const multipliers = {
+          lose: 0.8,
+          maintain: 1.0,
+          gain: 1.15,
+        };
+
+        const tdee = bmr * (activity || 1.375);
+        const targetCalories = Math.round(tdee * (multipliers[draftData.goal] || 1.0));
+
+        draftData.dailyCalories = targetCalories;
+        hasChanges = true;
+        updateSaveButton();
+        render();
+
+        const input = document.getElementById('dailyCaloriesInput');
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }
+
+      function updateSaveButton() {
+        const saveBtn = document.getElementById('saveBtn');
+        if (!saveBtn) return;
+
+        if (hasChanges) {
+          saveBtn.classList.remove('hide');
+          saveBtn.classList.add('show');
+        } else {
+          saveBtn.classList.remove('show');
+          saveBtn.classList.add('hide');
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2500);
+      }
+
+      async function saveProfile() {
+        const saveBtn = document.getElementById('saveBtn');
+        if (!saveBtn || saveBtn.classList.contains('hide')) return;
+
+        const dataToSave = { ...draftData };
+        delete dataToSave._editing;
+
+        try {
+          const externalId = getExternalId();
+          await apiJson(`/api/users/${externalId}`, {
+            method: 'PUT',
+            body: JSON.stringify(dataToSave),
+          });
+          userData = { ...dataToSave };
+          hasChanges = false;
+          updateSaveButton();
+          showToast('✓ Сохранено');
+        } catch (error) {
+          showToast('⚠ Ошибка сохранения');
+          console.error('Save error:', error);
+        }
+      }
+
+      function openLegal(type) {
+        const urls = {
+          privacy: '/privacy',
+          terms: '/terms',
+        };
+        if (urls[type]) {
+          window.location.href = urls[type];
+        }
+      }
+
+      async function deleteAccount() {
+        if (!confirm('Вы уверены? Это действие нельзя отменить.')) return;
+        if (!confirm('Все данные будут удалены безвозвратно. Продолжить?')) return;
+
+        try {
+          const externalId = getExternalId();
+          await apiJson(`/api/users/${externalId}`, { method: 'DELETE' });
+          localStorage.removeItem(EXTERNAL_ID_KEY);
+          window.location.href = '/';
+        } catch (error) {
+          showToast('⚠ Ошибка удаления');
+          console.error('Delete error:', error);
+        }
+      }
+
+      document.addEventListener('click', () => {
+        document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
+        document.querySelectorAll('.dropdown-arrow').forEach(a => a.classList.remove('open'));
+      });
+
+      (async function init() {
+        await loadUser();
+        render();
+      })();
+    </script>
+  </body>
+</html>
